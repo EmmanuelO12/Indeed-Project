@@ -156,7 +156,7 @@
     "Remote",
   ];
 
-  const APPLICATION_ORDER = ["data-analyst", "software-engineer", "ux-ui-designer"];
+  const APPLICATION_ORDER = ["product-designer", "front-end-developer", "project-manager"];
 
   const STATUS_LABELS = {
     applied: "Applied",
@@ -284,6 +284,17 @@
     set(id, saved) {
       const others = savedJobs.list().filter((savedId) => savedId !== id);
       return store.write("savedJobs", saved ? [id, ...others] : others);
+    },
+  };
+
+  /* Jobs you apply to are added on top of the sample applications, newest first. */
+  const appliedJobs = {
+    list: () =>
+      [...store.read("appliedJobs", []).filter((id) => !APPLICATION_ORDER.includes(id)), ...APPLICATION_ORDER].filter(findJob),
+    has: (id) => appliedJobs.list().includes(id),
+    add(id) {
+      if (appliedJobs.has(id)) return true;
+      return store.write("appliedJobs", [id, ...store.read("appliedJobs", [])]);
     },
   };
 
@@ -620,7 +631,11 @@
       <h3>What you'll do</h3>
       <ul class="job-detail__list">${job.duties.map((duty) => `<li>${duty}</li>`).join("")}</ul>
       <div class="job-detail__actions">
-        <a class="btn btn-primary" href="applications.html">Apply now</a>
+        ${
+          appliedJobs.has(job.id)
+            ? `<a class="btn btn-primary" href="applications.html">View application</a>`
+            : `<a class="btn btn-primary" href="applications.html?apply=${encodeURIComponent(job.id)}">Apply now</a>`
+        }
         <a class="btn btn-outline" href="search.html?q=${encodeURIComponent(job.title)}">Similar jobs</a>
       </div>
       </div>`;
@@ -818,7 +833,16 @@
     const dialogButtons = Array.from(dialog.querySelectorAll("button"));
     let saving = false;
     const filterButtons = Array.from(document.querySelectorAll("[data-filter]"));
-    const defaults = Object.fromEntries(APPLICATION_ORDER.map((id) => [id, "applied"]));
+
+    const applyId = new URLSearchParams(window.location.search).get("apply");
+    let applyResult = null;
+    if (applyId && findJob(applyId)) {
+      if (appliedJobs.has(applyId)) applyResult = "existing";
+      else applyResult = appliedJobs.add(applyId) ? "added" : "failed";
+      window.history.replaceState(null, "", "applications.html");
+    }
+
+    const defaults = Object.fromEntries(appliedJobs.list().map((id) => [id, "applied"]));
     const statuses = Object.assign(defaults, store.read("applicationStatuses", {}));
     let activeFilter = "all";
     let editingId = null;
@@ -866,7 +890,7 @@
         return;
       }
       const allowed = FILTERS[activeFilter];
-      const visible = APPLICATION_ORDER.map(findJob).filter((job) => !allowed || allowed.includes(statuses[job.id]));
+      const visible = appliedJobs.list().map(findJob).filter((job) => !allowed || allowed.includes(statuses[job.id]));
       list.innerHTML = visible.length
         ? visible.map(card).join("")
         : `<li class="panel empty-state"><h2>Nothing here yet</h2><p>No applications match this filter.</p></li>`;
@@ -988,6 +1012,10 @@
     fetchJobs().then(() => {
       list.removeAttribute("aria-busy");
       render();
+      const job = applyId && findJob(applyId);
+      if (applyResult === "added") showToast(`${job.title} added as Applied. Update your status as you hear back.`);
+      else if (applyResult === "existing") showToast(`You already applied to ${job.title}`);
+      else if (applyResult === "failed") showToast("Couldn't add this application. Please try again.", "error");
     });
   }
 

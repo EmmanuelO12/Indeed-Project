@@ -185,6 +185,10 @@ OTHER THINGS TO TRY
    "Remote", or something that doesn't exist like "astronaut".
 5. applications.html - click "Update Your Status", pick a status, then click
    Save. It shows "Saving..." and then a message that the status changed.
+   Applying adds the job here too: on Home, click a recommended job, click
+   "Apply now", and it shows up at the top of My Applications as Applied,
+   ready for you to update yourself. The job's button then says
+   "View application".
 6. Light and dark mode - go to Account, scroll down to Settings ->
    Appearance and click the sun/moon button. Your choice is remembered on
    every page.
