@@ -189,6 +189,9 @@ OTHER THINGS TO TRY
    "Apply now", and it shows up at the top of My Applications as Applied,
    ready for you to update yourself. The job's button then says
    "View application".
+   The "Reset to sample applications" link at the bottom of My
+   Applications puts the list back to the three samples so you can demo
+   "Apply now" again.
 6. Light and dark mode - go to Account, scroll down to Settings ->
    Appearance and click the sun/moon button. Your choice is remembered on
    every page.

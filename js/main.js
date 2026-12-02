@@ -960,6 +960,20 @@
       if (!event.target.closest(".more")) closeMenus();
     });
 
+    const resetButton = document.querySelector("[data-reset-apps]");
+    if (resetButton) {
+      resetButton.addEventListener("click", () => {
+        if (!store.write("appliedJobs", []) || !store.write("applicationStatuses", {})) {
+          showToast("Couldn't reset your applications. Please try again.", "error");
+          return;
+        }
+        Object.keys(statuses).forEach((id) => delete statuses[id]);
+        appliedJobs.list().forEach((id) => (statuses[id] = "applied"));
+        render();
+        showToast("Applications reset to the samples");
+      });
+    }
+
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape") closeMenus();
     });

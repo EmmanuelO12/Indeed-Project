@@ -1076,6 +1076,17 @@ button {
   list-style: none;
 }
 
+.app-reset {
+  display: flex;
+  justify-content: center;
+  margin: var(--space-6) 0 0;
+}
+
+.app-reset .btn-text {
+  font-size: var(--fs-sm);
+  text-decoration: underline;
+}
+
 .app-card {
   display: grid;
   grid-template-columns: 48px minmax(0, 1fr);
