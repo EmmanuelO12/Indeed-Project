@@ -236,7 +236,7 @@
 
   /* ---------- Toast messages ---------- */
   let toastTimer;
-  function showToast(message, tone) {
+  function showToast(message, tone, duration = 3200) {
     let toast = document.querySelector(".toast");
     if (!toast) {
       toast = document.createElement("div");
@@ -249,7 +249,7 @@
     void toast.offsetWidth;
     toast.classList.add("is-visible");
     window.clearTimeout(toastTimer);
-    toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 3200);
+    toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), duration);
   }
 
   const BADGE_COLORS = ["#0251cb", "#0f7b6c", "#b5480b", "#7b3fbf", "#c2185b", "#2e7d32", "#00838f", "#5d4037"];
@@ -1013,8 +1013,8 @@
       list.removeAttribute("aria-busy");
       render();
       const job = applyId && findJob(applyId);
-      if (applyResult === "added") showToast(`${job.title} added as Applied. Update your status as you hear back.`);
-      else if (applyResult === "existing") showToast(`You already applied to ${job.title}`);
+      if (applyResult === "added") showToast(`${job.title} added as Applied. Update your status as you hear back.`, null, 30000);
+      else if (applyResult === "existing") showToast(`You already applied to ${job.title}`, null, 5000);
       else if (applyResult === "failed") showToast("Couldn't add this application. Please try again.", "error");
     });
   }
